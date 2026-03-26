@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titanic Survival Predictor</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            max-width: 500px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #1e3c72;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .info-box {
+            background-color: #fffdec;
+            border-left: 4px solid #ffc107;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        label span {
+            font-weight: normal;
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .btn-predict {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-predict:hover {
+            transform: scale(1.02);
+        }
+
+        /* Results Section */
+        .results {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .survived { background-color: #d4edda; color: #155724; }
+        .not-survived { background-color: #f8d7da; color: #721c24; }
+        
+        .results h2 { margin: 0 0 5px 0; text-transform: capitalize; }
+        .confidence { font-size: 0.9rem; opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Titanic Survival Predictor</h1>
+    <p class="subtitle">Enter passenger details to predict survival</p>
+
+    <div class="info-box">
+        <strong>💡 Tip:</strong> This prediction uses a Random Forest model trained on historical Titanic passenger data.
+    </div>
+
+    <form action="/predict" method="POST">
+        <div class="form-group">
+            <label for="pclass">Ticket Class <span>(Socio-economic status)</span></label>
+            <select name="pclass" id="pclass">
+                <option value="1">1st Class (Upper)</option>
+                <option value="2">2nd Class (Middle)</option>
+                <option value="3" selected>3rd Class (Lower)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="sex">Gender <span>(Biological sex)</span></label>
+            <select name="sex" id="sex">
+                <option value="0">Male</option>
+                <option value="1">Female</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="age">Age <span>(Years)</span></label>
+            <input type="number" name="age" id="age" min="0" max="100" value="25">
+        </div>
+
+        <div class="form-group">
+            <label for="sibsp">Siblings/Spouses Aboard <span>(Count)</span></label>
+            <input type="number" name="sibsp" id="sibsp" min="0" max="10" value="0">
+        </div>
+
+        <div class="form-group">
+            <label for="parch">Parents/Children Aboard <span>(Count)</span></label>
+            <input type="number" name="parch" id="parch" min="0" max="10" value="0">
+        </div>
+
+        <div class="form-group">
+            <label for="fare">Ticket Fare <span>(British Pounds)</span></label>
+            <input type="number" name="fare" id="fare" min="0" max="600" step="0.01" value="32.00">
+        </div>
+
+        <button type="submit" class="btn-predict">🔮 Predict Survival</button>
+    </form>
+
+    {% if prediction_text %}
+    <div class="results {{ result_class }}">
+        <h2>{{ prediction_text }}</h2>
+        {% if confidence_text %}
+        <p class="confidence">{{ confidence_text }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if error_message %}
+    <div class="results not-survived">
+        <p>Error: {{ error_message }}</p>
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>
